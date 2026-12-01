@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>情绪大冒险棋 · Feelings Adventure</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
+    color:#22314a;
+    background:
+      radial-gradient(circle at 6% -4%, #e3edff 0, rgba(227,237,255,0) 46%),
+      radial-gradient(circle at 102% 6%, #ffeade 0, rgba(255,234,222,0) 42%),
+      #f5f7fb;
+    min-height:100vh;
+    padding:10px 10px calc(18px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .app{max-width:560px;margin:0 auto}
+
+  header{display:flex;align-items:center;gap:9px;margin:2px 2px 10px}
+  .logo{font-size:25px;line-height:1;filter:drop-shadow(0 2px 3px rgba(107,66,180,.25))}
+  .title{flex:1;min-width:0}
+  .title h1{margin:0;font-size:18px;letter-spacing:.4px}
+  .title span{display:block;font-size:10.5px;color:#8494a8;letter-spacing:1.6px;text-transform:uppercase}
+  .iconBtn{
+    width:34px;height:34px;border-radius:11px;border:1px solid #dde5f0;background:#fff;
+    color:#4a5a72;font-size:15px;display:grid;place-items:center;padding:0;
+    box-shadow:0 2px 6px rgba(34,49,74,.06);
+  }
+  .iconBtn:active{transform:scale(.94)}
+
+  .hud{display:flex;gap:8px;margin:0 0 9px}
+  .stat{
+    flex:1;background:#fff;border:1px solid #e6ecf5;border-radius:13px;padding:6px 8px;
+    box-shadow:0 2px 8px rgba(34,49,74,.05);text-align:center;
+  }
+  .stat span{display:block;font-size:9.5px;color:#93a1b4;letter-spacing:.6px}
+  .stat b{font-size:15px;font-variant-numeric:tabular-nums}
+
+  .boardWrap{
+    background:#fff;border-radius:20px;padding:8px;
+    box-shadow:0 8px 24px rgba(34,49,74,.10);
+    border:1px solid #eef2f8;
+  }
+  .board{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .cell{
+    position:relative;aspect-ratio:1/.94;border-radius:11px;border:2.5px solid #c9d4e4;
+    background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:2px 1px;text-align:center;overflow:hidden;line-height:1.1;
+    transition:box-shadow .2s,transform .2s;
+  }
+  .cell .num{position:absolute;top:2px;left:4px;font-size:8.5px;font-weight:700;color:#9aa9bd;font-variant-numeric:tabular-nums}
+  .cell .dot{width:8px;height:8px;border-radius:50%;margin-bottom:2px;flex:0 0 auto}
+  .cell .label{font-size:clamp(9px,2.45vw,12.5px);font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .cell .en{font-size:clamp(5.5px,1.35vw,8px);letter-spacing:.4px;opacity:.62;margin-top:1px;white-space:nowrap}
+
+  .t-say{border-color:#7d6ad6;background:#f1edfd}
+  .t-say .dot{background:#5b48bd}
+  .t-say .label{color:#5b48bd}
+  .t-act{border-color:#e37a4e;background:#fdeee7}
+  .t-act .dot{background:#c0562c}
+  .t-act .label{color:#c0562c}
+  .t-warm{border-color:#3aa273;background:#e8f6ee}
+  .t-warm .dot{background:#207a52}
+  .t-warm .label{color:#207a52}
+  .t-forward{border-color:#cfa42c;background:#fdf4d6}
+  .t-forward .dot{background:#9c7813}
+  .t-forward .label{color:#9c7813}
+  .t-start{border-color:#8c98ab;background:#fff}
+  .t-start .label{color:#3c4a5e}
+  .t-start .en{color:#3c4a5e}
+  .t-finish{border-color:#d4433a;background:#fff5f4}
+  .t-finish .dot{background:#d4433a}
+  .t-finish .label,.t-finish .en{color:#b8342c}
+  .t-finish .label{font-size:clamp(9px,2.2vw,11.5px)}
+
+  .cell.flash{animation:flash .7s ease 2;box-shadow:0 0 0 3px #ffd76a,0 0 18px rgba(255,190,60,.75);transform:translateY(-1px)}
+  @keyframes flash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09)}}
+
+  .token{
+    position:absolute;width:21px;height:21px;border-radius:50%;
+    display:grid;place-items:center;font-size:11px;
+    background:#fff;border:2px solid #fff;
+    box-shadow:0 2px 7px rgba(20,32,52,.3);
+    transition:left .2s ease,top .2s ease;
+    z-index:6;pointer-events:none;transform:translate(-50%,-50%);
+  }
+  .token.team{background:#e4efff;border-color:#2f6ee0}
+  .token.monster{background:#f7ebff;border-color:#8a4bd0}
+
+  .controls{display:flex;gap:9px;margin:11px 0 12px}
+  .rollBtn{
+    flex:1;display:flex;align-items:center;gap:13px;
+    border:none;border-radius:18px;padding:9px 14px;
+    background:linear-gradient(135deg,#4a7cf0,#3358d4);
+    color:#fff;box-shadow:0 8px 18px rgba(51,88,212,.32);
+    font-family:inherit;
+  }
+  .rollBtn:active{transform:scale(.98)}
+  .rollBtn[disabled]{opacity:.55;box-shadow:none}
+  .rollLabel{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+  .rollLabel b{font-size:16px;letter-spacing:.5px}
+  .rollLabel small{font-size:9.5px;opacity:.8;letter-spacing:1.4px}
+  .dice{
+    width:52px;height:52px;flex:0 0 auto;background:#fff;border-radius:13px;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    gap:3px;padding:6px;box-shadow:inset 0 3px 10px rgba(9,26,70,.18),0 2px 4px rgba(9,26,70,.15)
+  }
+  .dice i{background:#e2e9f5;border-radius:50%;display:block}
+  .dice i.on{background:#22314a}
+  .dice.rolling{animation:shake .28s infinite}
+  @keyframes shake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+
+  .sideBtn{
+    width:64px;border:1px solid #dde5f0;background:#fff;border-radius:18px;color:#41516a;
+    font-family:inherit;font-size:9.5px;padding:6px 2px;line-height:1.3;
+    box-shadow:0 3px 10px rgba(34,49,74,.06);
+  }
+  .sideBtn span{display:block;font-size:19px;line-height:1.15}
+  .sideBtn:active{transform:scale(.97)}
+
+  .panel{
+    background:#fff;border:1px solid #e8eef7;border-radius:18px;padding:11px 12px 12px;
+    box-shadow:0 4px 14px rgba(34,49,74,.05);margin-bottom:10px;
+  }
+  .panel h2{margin:0 0 9px;font-size:13px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .panel h2 small{font-size:9.5px;color:#95a3b6;font-weight:400;letter-spacing:.4px}
+
+  .thermo{display:flex;flex-direction:column;gap:3px}
+  .tRow{display:flex;align-items:center;gap:8px;opacity:.4;transition:.25s}
+  .tBar{width:22px;height:21px;border-radius:6px;flex:0 0 auto;transition:.25s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+  .tTxt{font-size:11.5px;display:flex;gap:6px;align-items:baseline}
+  .tTxt i{font-style:normal;font-weight:700;width:12px;text-align:right;font-variant-numeric:tabular-nums}
+  .tTxt em{font-style:normal;color:#8f9daf;font-size:9px;letter-spacing:.3px}
+  .tRow.on{opacity:1}
+  .tRow.on .tTxt{font-weight:700}
+  .tRow.current .tBar{box-shadow:0 0 0 2.5px #22314a,inset 0 0 0 1px rgba(255,255,255,.6);transform:scaleX(1.12)}
+  .tempFoot{margin-top:9px;padding-top:9px;border-top:1px dashed #e6ecf5;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:3px 8px;border-radius:20px;background:#f2f6fc;font-size:10.5px;color:#4f6076}
+  .chip.now{background:#e9f3ff;color:#2b56a8;font-weight:700}
+
+  .legend{margin-top:12px;font-size:9.5px;line-height:1.6;color:#99a6b8;text-align:center}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(22,33,52,.5);
+    display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+  }
+  .overlay.show{display:flex}
+  .sheet{
+    width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#fff;border-radius:24px;
+    padding:20px 18px 16px;box-shadow:0 20px 50px rgba(12,22,40,.3);
+    animation:pop .26s cubic-bezier(.2,1.3,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .sheetTag{
+    display:inline-block;font-size:10px;letter-spacing:1.2px;font-weight:700;
+    padding:4px 10px;border-radius:20px;margin-bottom:9px;
+  }
+  .tag-say{background:#f1edfd;color:#5b48bd}
+  .tag-act{background:#fdeee7;color:#c0562c}
+  .tag-warm{background:#e8f6ee;color:#207a52}
+  .tag-move{background:#fdf4d6;color:#9c7813}
+  .tag-mood{background:#e9f3ff;color:#2b56a8}
+  .sheet h3{margin:0 0 4px;font-size:19px;letter-spacing:.3px}
+  .sheet .sub{margin:0 0 12px;font-size:11px;color:#93a1b4}
+  .bigEmoji{font-size:52px;text-align:center;line-height:1.1;margin:2px 0 4px}
+  .wordEn{text-align:center;font-size:27px;font-weight:800;letter-spacing:.5px;color:#22314a}
+  .wordCn{text-align:center;font-size:12.5px;color:#8494a8;margin-bottom:12px}
+  .frame{
+    background:#f6f8fd;border:1px dashed #cfdcee;border-radius:14px;padding:12px 13px;
+    font-size:15px;line-height:1.5;text-align:center;margin-bottom:10px;
+  }
+  .frame b{color:#3358d4}
+  .frame .blank{display:inline-block;min-width:54px;border-bottom:2px solid #b9c8dd;color:#b9c8dd}
+  .hint{font-size:11px;line-height:1.65;color:#8494a8;margin:0 0 14px}
+  .phraseEn{text-align:center;font-size:21px;font-weight:800;line-height:1.35;margin:6px 0 4px;color:#1e7c53}
+  .phraseCn{text-align:center;font-size:13px;color:#6b7a8f;margin-bottom:12px}
+  .actions{display:flex;gap:9px;margin-top:4px}
+  .btn{
+    flex:1;border:none;border-radius:15px;padding:14px 10px;font-family:inherit;
+    font-size:14.5px;font-weight:700;letter-spacing:.3px;line-height:1.25;
+  }
+  .btn.primary{background:linear-gradient(135deg,#3ec98a,#22a86c);color:#fff;box-shadow:0 7px 16px rgba(34,168,108,.3)}
+  .btn.ghost{flex:0 0 34%;background:#f3f6fb;color:#7c8a9d;border:1px solid #e3eaf4;font-weight:600;font-size:13px}
+  .btn:active{transform:scale(.98)}
+  .skipWarn{text-align:center;font-size:10px;color:#c98a2a;margin-top:8px}
+
+  .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+  .faceBtn{
+    border:1px solid #e2e9f3;background:#fbfcfe;border-radius:16px;padding:9px 4px 7px;
+    font-family:inherit;color:#22314a;
+  }
+  .faceBtn span{display:block;font-size:25px;line-height:1.15}
+  .faceBtn small{display:block;font-size:10px;color:#8494a8;margin-top:1px}
+  .faceBtn:active{transform:scale(.96);background:#eef4fd}
+  .linkBtn{
+    display:block;width:100%;background:none;border:none;font-family:inherit;
+    font-size:11.5px;color:#9aa8ba;text-decoration:underline;padding:6px;margin-top:2px;
+  }
+
+  .timerWrap{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .timerBar{flex:1;height:9px;border-radius:9px;background:#eef2f8;overflow:hidden}
+  .timerBar i{display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#ffd05a,#f08a3c);transition:width .3s linear}
+  .timerNum{font-size:12px;font-weight:800;color:#c98a2a;font-variant-numeric:tabular-nums;width:40px;text-align:right}
+  .guessRow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .guessRow span{font-size:10.5px;padding:4px 8px;border-radius:20px;background:#f4f7fc;color:#5d6d84}
+
+  .startCard{text-align:center}
+  .startCard .monster{font-size:46px;line-height:1}
+  .startCard h2{margin:4px 0 2px;font-size:22px;letter-spacing:.6px}
+  .startCard .sub{margin:0 0 4px;font-size:11.5px;color:#93a1b4;letter-spacing:.4px}
+  .startCard .teams{font-size:11px;color:#7f8ea3;margin:0 0 14px}
+  .nameRow{display:flex;align-items:center;gap:8px;background:#f6f9fe;border:1px solid #e2eaf5;border-radius:14px;padding:9px 11px;margin-bottom:14px}
+  .nameRow label{font-size:11px;color:#8494a8;white-space:nowrap}
+  .nameRow input{
+    flex:1;min-width:0;border:none;background:none;font-family:inherit;font-size:15px;font-weight:700;
+    color:#22314a;outline:none;text-align:right;
+  }
+  .startTemp{font-size:12px;color:#5d6d84;margin:0 0 7px;font-weight:700}
+
+  .endCard{text-align:center}
+  .endCard .trophy{font-size:52px;line-height:1.1}
+  .endCard h2{margin:6px 0 4px;font-size:23px}
+  .endCard p{margin:0 0 14px;font-size:12px;color:#8494a8;line-height:1.6}
+  .endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .endStats div{background:#f6f9fe;border-radius:14px;padding:9px 4px}
+  .endStats span{display:block;font-size:9.5px;color:#93a1b4}
+  .endStats b{font-size:16px}
+  .moodShift{background:#eef8f1;border:1px solid #d7eedf;color:#1e7c53;border-radius:14px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:14px}
+
+  .badgeWrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  #badgeCanvas{
+    width:min(62vw,240px);height:min(62vw,240px);border-radius:20px;background:#fff;
+    border:2px dashed #c9d7ea;touch-action:none;display:block;
+  }
+  .pens{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pen{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #dbe4f0;padding:0}
+  .pen.sel{box-shadow:0 0 0 3px #22314a}
+  .pen.eraser{background:#fff;color:#8a97a8;font-size:12px;display:grid;place-items:center}
+
+  #toast{
+    position:fixed;left:50%;top:13%;transform:translate(-50%,-14px);z-index:80;
+    background:rgba(24,36,56,.92);color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px;
+    padding:11px 20px;border-radius:16px;opacity:0;transition:.3s;pointer-events:none;
+    box-shadow:0 10px 26px rgba(12,22,40,.3);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;top:-12vh;width:9px;height:14px;border-radius:2px;z-index:90;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(118vh) rotate(720deg)}}
+
+  @media (max-width:340px){ .cell .en{display:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">👾</div>
+    <div class="title">
+      <h1>情绪大冒险棋</h1>
+      <span>Feelings Adventure</span>
+    </div>
+    <button class="iconBtn" id="btnBadgeTop" title="画队徽">🛡️</button>
+    <button class="iconBtn" id="btnSound" title="声音">🔊</button>
+    <button class="iconBtn" id="btnRules" title="玩法">?</button>
+  </header>
+
+  <div class="hud">
+    <div class="stat"><span>回合 TURN</span><b id="turnNum">0</b></div>
+    <div class="stat"><span>位置 POS</span><b id="posNum">1</b></div>
+    <div class="stat"><span>勇气星 STAR</span><b id="starNum">0</b></div>
+    <div class="stat"><span>小怪兽 MONSTER</span><b id="monsterStep">1</b></div>
+  </div>
+
+  <div class="boardWrap">
+    <div class="board" id="board">
+      <div class="token team" id="teamToken">🧒</div>
+      <div class="token monster" id="monsterToken">👾</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="rollBtn" id="rollBtn">
+      <span class="dice" id="dice"></span>
+      <span class="rollLabel"><b>掷骰子</b><small>ROLL THE DICE</small></span>
+    </button>
+    <button class="sideBtn" id="btnRestart"><span>↺</span>重新开始</button>
+  </div>
+
+  <section class="panel">
+    <h2>情绪温度计 <small>How do I feel now? 我现在感觉几分？</small></h2>
+    <div class="thermo" id="thermo"></div>
+    <div class="tempFoot">
+      <span class="chip" id="tempStartChip">开始：还没记录</span>
+      <span class="chip now" id="tempNowChip">现在：还没记录</span>
+    </div>
+  </section>
+
+  <div class="legend">
+    3人一队 vs 小怪兽 · 紫 = 说一句 I am feeling… · 橙 = 表演猜 Are you…?<br>
+    绿 = 说安慰语 You can do it! · 黄 = 前进1格
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<div class="overlay show" id="startScreen">
+  <div class="sheet startCard">
+    <div class="monster">👾</div>
+    <h2>情绪大冒险棋</h2>
+    <p class="sub">Feelings Adventure · 25 格棋盘</p>
+    <p class="teams">三人一队 · 一起走到终点 FINISH</p>
+
+    <div class="nameRow">
+      <label>队长 / 队名</label>
+      <input id="teamName" maxlength="12" value="闪电小队" autocomplete="off">
+    </div>
+
+    <p class="startTemp">上课前先贴一次：我现在感觉几分？</p>
+    <div class="faces" id="startFaces"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="btnRulesStart">玩法</button>
+      <button class="btn primary" id="btnStart">出发 START</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endScreen"><div class="sheet endCard" id="endSheet"></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= data ================= */
+var TYPE_SEQ = ['start','say','act','warm','say','act','warm','forward','say','act',
+                'warm','say','act','warm','say','act','forward','warm','say','act',
+                'warm','say','act','warm','finish'];
+
+var META = {
+  start:  {cn:'出发',   en:'START',   cls:'t-start'},
+  say:    {cn:'说一句', en:'SAY IT',  cls:'t-say'},
+  act:    {cn:'演一演', en:'ACT IT',  cls:'t-act'},
+  warm:   {cn:'暖一暖', en:'WARM IT', cls:'t-warm'},
+  forward:{cn:'前进1格',en:'GO +1',   cls:'t-forward'},
+  finish: {cn:'终点',   en:'FINISH',  cls:'t-finish'}
+};
+
+var TILES = TYPE_SEQ.map(function(type,i){ return {n:i+1, type:type}; });
+
+var TEMPS = [
+  {v:0, cn:'很好',   en:'Everything OK', emoji:'😊', color:'#2f9d6a'},
+  {v:1, cn:'平静',   en:'Calm',          emoji:'🙂', color:'#5db56b'},
+  {v:2, cn:'一般',   en:'So-so',         emoji:'😐', color:'#e0b429'},
+  {v:3, cn:'有点烦', en:'A bit upset',   emoji:'😕', color:'#e8933c'},
+  {v:4, cn:'很生气', en:'Very angry',    emoji:'😠', color:'#e06a3d'},
+  {v:5, cn:'爆炸',   en:'Explosion!',    emoji:'🤯', color:'#d4433a'}
+];
+
+var FEELINGS = [
+  {en:'happy',   cn:'开心',   emoji:'😄'},
+  {en:'sad',     cn:'难过',   emoji:'😢'},
+  {en:'angry',   cn:'生气',   emoji:'😠'},
+  {en:'scared',  cn:'害怕',   emoji:'😨'},
+  {en:'excited', cn:'兴奋',   emoji:'🤩'},
+  {en:'tired',   cn:'累',     emoji:'😴'},
+  {en:'nervous', cn:'紧张',   emoji:'😰'},
+  {en:'proud',   cn:'自豪',   emoji:'😌'},
+  {en:'lonely',  cn:'孤单',   emoji:'🥺'},
+  {en:'calm',    cn:'平静',   emoji:'😊'},
+  {en:'worried', cn:'担心',   emoji:'😟'},
+  {en:'shy',     cn:'害羞',   emoji:'😳'},
+  {en:'hungry',  cn:'饿了',   emoji:'🍜'},
+  {en:'silly',   cn:'想胡闹', emoji:'🤪'}
+];
+
+var ACTS = [
+  {emoji:'🎁', cn:'你收到一份礼物',     en:'You got a present!'},
+  {emoji:'🧸', cn:'玩具被别人抢走了',   en:'Someone took your toy.'},
+  {emoji:'⛈️', cn:'外面在打很大的雷',   en:'Thunder outside!'},
+  {emoji:'📝', cn:'考试考了100分',      en:'You got 100 on a test!'},
+  {emoji:'🎤', cn:'第一次上台表演',     en:'Your first time on stage.'},
+  {emoji:'🚚', cn:'最好的朋友要搬家了', en:'Your best friend is moving away.'},
+  {emoji:'🏃', cn:'跑步的时候摔倒了',   en:'You fell down while running.'},
+  {emoji:'🌧️', cn:'下雨了不能出去玩',   en:'Rain ruined playtime.'},
+  {emoji:'🍜', cn:'吃到最爱吃的面',     en:'Your favorite noodles!'},
+  {emoji:'😴', cn:'昨晚没睡好',         en:'You slept badly last night.'},
+  {emoji:'🧩', cn:'拼图怎么也拼不出来', en:'The puzzle is too hard.'},
+  {emoji:'👋', cn:'朋友说不想跟你玩',   en:'Friends do not want to play.'},
+  {emoji:'🩹', cn:'膝盖擦破了皮',       en:'You scraped your knee.'},
+  {emoji:'🏆', cn:'比赛拿了第一名',     en:'You won the game!'}
+];
+
+var WARMS = [
+  {en:'You can do it!',            cn:'你可以的！',         who:'鼓励'},
+  {en:'I am here with you.',       cn:'我在你身边。',       who:'陪伴'},
+  {en:'It is okay to feel sad.',   cn:'难过也没关系。',     who:'接纳'},
+  {en:'Take a deep breath.',       cn:'一起深呼吸。',       who:'安抚'},
+  {en:'You are not alone.',        cn:'你不是一个人。',     who:'陪伴'},
+  {en:'I like playing with you.',  cn:'我喜欢和你一起玩。', who:'肯定'},
+  {en:'Want a hug?',               cn:'要抱一下吗？',       who:'拥抱'},
+  {en:'Everybody makes mistakes.', cn:'每个人都会犯错。',   who:'接纳'},
+  {en:'Thank you for telling me.', cn:'谢谢你说给我听。',   who:'倾听'},
+  {en:'I will wait for you.',      cn:'我等你，慢慢来。',   who:'耐心'}
+];
+
+/* ================= helpers ================= */
+function $(s){ return document.querySelector(s); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ================= sound ================= */
+var actx = null;
+var sound = { muted:false };
+function beep(freq, dur, type, vol){
+  if(sound.muted) return;
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    actx = actx || new AC();
+    if(actx.state === 'suspended') actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.value = (vol == null ? 0.12 : vol);
+    o.connect(g); g.connect(actx.destination);
+    var t0 = actx.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.08));
+    o.start(t0); o.stop(t0 + (dur || 0.08) + 0.02);
+  }catch(e){}
+}
+function chord(){
+  [523.25, 659.25, 783.99, 1046.5].forEach(function(f,i){
+    setTimeout(function(){ beep(f, .16, 'sine', .1); }, i*90);
+  });
+}
+
+/* ================= state ================= */
+var state = {
+  teamPos: 1, monsterPos: 1, stars: 0, turns: 0,
+  startTemp: null, temp: null, tempLog: [],
+  teamName: '闪电小队', badge: null,
+  busy: false, over: false, started: false
+};
+
+/* ================= board ================= */
+var board = document.getElementById('board');
+var cellEls = {};
+
+(function buildBoard(){
+  for(var row = 4; row >= 0; row--){
+    for(var col = 0; col < 5; col++){
+      var n = row*5 + (row % 2 === 0 ? col + 1 : 5 - col);
+      var t = TILES[n-1];
+      var m = META[t.type];
+      var el = document.createElement('div');
+      el.className = 'cell ' + m.cls;
+      el.dataset.n = n;
+      el.innerHTML = '<span class="num">'+n+'</span>' +
+                     '<span class="dot"></span>' +
+                     '<span class="label">'+m.cn+'</span>' +
+                     '<span class="en">'+m.en+'</span>';
+      board.appendChild(el);
+      cellEls[n] = el;
+    }
+  }
+})();
+
+var teamToken = document.getElementById('teamToken');
+var monsterToken = document.getElementById('monsterToken');
+
+function placeTokens(){
+  function put(el, pos, dx){
+    var c = cellEls[pos];
+    if(!c) return;
+    el.style.left = (c.offsetLeft + c.offsetWidth/2 + dx) + 'px';
+    el.style.top  = (c.offsetTop + c.offsetHeight - 9) + 'px';
+  }
+  put(teamToken, state.teamPos, -10);
+  put(monsterToken, state.monsterPos, 10);
+}
+window.addEventListener('resize', function(){ requestAnimationFrame(placeTokens); });
+window.addEventListener('orientationchange', function(){ setTimeout(placeTokens, 250); });
+
+/* ================= dice ================= */
+var FACES = {1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+var diceEl = document.getElementById('dice');
+function renderDice(v){
+  var html = '';
+  for(var i = 0; i < 9; i++){
+    html += '<i class="' + (FACES[v].indexOf(i) >= 0 ? 'on' : '') + '"></i>';
+  }
+  diceEl.innerHTML = html;
+}
+renderDice(3);
+
+function animateDice(finalValue){
+  return new Promise(function(resolve){
+    diceEl.classList.add('rolling');
+    var t0 = Date.now();
+    var worker = function(){
+      if(Date.now() - t0 < 620){
+        renderDice(1 + Math.floor(Math.random()*6));
+        beep(760 + Math.random()*220, .035, 'square', .06);
+        setTimeout(worker, 70);
+      }else{
+        diceEl.classList.remove('rolling');
+        renderDice(finalValue);
+        beep(880, .1, 'sine', .12);
+        setTimeout(resolve, 180);
+      }
+    };
+    worker();
+  });
+}
+
+/* ================= hud + thermometer ================= */
+function renderHud(){
+  document.getElementById('turnNum').textContent = state.turns;
+  document.getElementById('starNum').textContent = state.stars;
+  document.getElementById("posNum").textContent = state.teamPos + "/25";
+  document.getElementById('monsterStep').textContent = state.monsterPos;
+}
+
+var thermoEl = document.getElementById('thermo');
+(function buildThermo(){
+  TEMPS.slice().reverse().forEach(function(t){
+    var row = document.createElement('div');
+    row.className = 'tRow';
+    row.dataset.v = t.v;
+    row.innerHTML = '<span class="tBar" style="background:'+t.color+'"></span>' +
+      '<span class="tTxt"><i>'+t.v+'</i>' + t.cn + ' <em>'+t.en+'</em></span>';
+    thermoEl.appendChild(row);
+  });
+})();
+
+function renderThermo(){
+  var rows = thermoEl.querySelectorAll('.tRow');
+  var cur = state.temp;
+  rows.forEach(function(r){
+    var v = Number(r.dataset.v);
+    r.classList.toggle('on', cur != null && v <= cur);
+    r.classList.toggle('current', cur != null && v === cur);
+  });
+  if(cur != null){
+    var t = TEMPS[cur];
+    document.getElementById('tempNowChip').textContent = '现在：' + t.emoji + ' ' + t.v + ' ' + t.cn;
+  }
+  if(state.startTemp != null){
+    var s = TEMPS[state.startTemp];
+    document.getElementById('tempStartChip').textContent = '开始：' + s.emoji + ' ' + s.v + ' ' + s.cn;
+  }
+}
+
+/* ================= toast + confetti ================= */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1500);
+}
+function confetti(){
+  var colors = ['#f6c445','#e06a3d','#6d5bd0','#2f9d6a','#d4433a','#2f6ee0','#8a4bd0'];
+  for(var i = 0; i < 46; i++){
+    var d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = (Math.random()*100) + 'vw';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.5 + Math.random()*1.1) + 's';
+    d.style.animationDelay = (Math.random()*0.5) + 's';
+    document.body.appendChild(d);
+    (function(node){ setTimeout(function(){ node.remove(); }, 3400); })(d);
+  }
+}
+
+/* ================= sheet ================= */
+function openSheet(html, onMount){
+  return new Promise(function(resolve){
+    var ov = document.getElementById('overlay');
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = html;
+    sheet.scrollTop = 0;
+    ov.classList.add('show');
+    var closed = false;
+    var close = function(val){
+      if(closed) return;
+      closed = true;
+      ov.classList.remove('show');
+      resolve(val);
+    };
+    if(onMount) onMount(sheet, close);
+  });
+}
+
+/* ================= challenge ================= */
+function challengeContent(type){
+  if(type === 'say'){
+    var f = pick(FEELINGS);
+    return {
+      tag: '<span class="sheetTag tag-say">说一句 · SAY IT</span>',
+      body: '<div class="bigEmoji">'+f.emoji+'</div>' +
+            '<div class="wordEn">'+f.en+'</div>' +
+            '<div class="wordCn">'+f.cn+'</div>' +
+            '<div class="frame">I am feeling <b>'+f.en+'</b> because <span class="blank">…</span></div>' +
+            '<p class="hint">用英语说出这一句：<b>I am feeling '+f.en+'</b>，再说说“因为……”。<br>队里每个人说的原因可以不一样，轮流说。</p>'
+    };
+  }
+  if(type === 'act'){
+    var a = pick(ACTS);
+    var guesses = ['happy','sad','angry','scared','excited','tired','nervous','proud'];
+    return {
+      tag: '<span class="sheetTag tag-act">演一演 · ACT IT</span>',
+      body: '<div class="bigEmoji">'+a.emoji+'</div>' +
+            '<div class="wordEn" style="font-size:17px">'+a.cn+'</div>' +
+            '<div class="wordCn">'+a.en+'</div>' +
+            '<p class="hint" style="margin-bottom:6px">不许说话！只用表情和动作演出来，让队友用英语猜：<b>Are you …?</b></p>' +
+            '<div class="guessRow">' + guesses.map(function(g){ return '<span>Are you '+g+'?</span>'; }).join('') + '</div>' +
+            '<div class="timerWrap"><div class="timerBar"><i id="tBar"></i></div><div class="timerNum" id="tNum">30s</div></div>',
+      timer: 30
+    };
+  }
+  var w = pick(WARMS);
+  return {
+    tag: '<span class="sheetTag tag-warm">暖一暖 · WARM IT</span>',
+    body: '<div class="phraseEn">'+w.en+'</div>' +
+          '<div class="phraseCn">'+w.cn+'　·　'+w.who+'</div>' +
+          '<p class="hint" style="text-align:center">把这句话说给队友听，看着对方的眼睛说。<br>说完再加一个拥抱或者击掌。</p>'
+  };
+}
+
+function showChallenge(type){
+  var c = challengeContent(type);
+  var html = c.tag + c.body +
+    '<div class="actions">' +
+      '<button class="btn ghost" data-act="skip">跳过</button>' +
+      '<button class="btn primary" data-act="done">我完成啦 ✓</button>' +
+    '</div>' +
+    '<div class="skipWarn">跳过挑战：小怪兽多走 2 格 😱</div>';
+
+  return openSheet(html, function(sheet, close){
+    var timerId = null;
+    if(c.timer){
+      var left = c.timer;
+      var bar = sheet.querySelector('#tBar');
+      var num = sheet.querySelector('#tNum');
+      var tick = function(){
+        left -= 1;
+        if(num) num.textContent = Math.max(0, left) + 's';
+        if(bar) bar.style.width = Math.max(0, left / c.timer * 100) + '%';
+        if(left <= 0){
+          clearInterval(timerId);
+          if(num) num.textContent = '时间到';
+          beep(320, .18, 'triangle', .12);
+        }
+      };
+      timerId = setInterval(tick, 1000);
+    }
+    sheet.querySelectorAll('[data-act]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        clearInterval(timerId);
+        var done = btn.dataset.act === 'done';
+        if(done){ chord(); toast('太棒了！勇气星 +1 ⭐'); }
+        else { beep(300, .16, 'sawtooth', .1); }
+        close(done);
+      });
+    });
+  });
+}
+
+/* ================= temperature ask ================= */
+function askTemp(){
+  var faces = TEMPS.map(function(t){
+    return '<button class="faceBtn" data-v="'+t.v+'"><span>'+t.emoji+'</span><small>'+t.v+' '+t.cn+'</small></button>';
+  }).join('');
+  return openSheet(
+    '<span class="sheetTag tag-mood">情绪温度计 · MY TEMPERATURE</span>' +
+    '<h3>现在感觉几分？</h3>' +
+    '<p class="sub">How do I feel now? 0 = 很好，5 = 爆炸</p>' +
+    '<div class="faces">'+faces+'</div>' +
+    '<button class="linkBtn" data-skip>先不记 · skip</button>',
+    function(sheet, close){
+      sheet.querySelectorAll('.faceBtn').forEach(function(b){
+        b.addEventListener('click', function(){
+          beep(660, .07, 'sine', .1);
+          close(Number(b.dataset.v));
+        });
+      });
+      sheet.querySelector('[data-skip]').addEventListener('click', function(){ close(null); });
+    }
+  );
+}
+
+/* ================= movement ================= */
+function moveTeam(steps){
+  return new Promise(function(resolve){
+    var i = 0, k = steps;
+    (function step(){
+      if(i >= k || state.teamPos >= 25){ return resolve(); }
+      i++;
+      state.teamPos++;
+      placeTokens();
+      beep(330 + i*45, .05, 'triangle', .09);
+      setTimeout(step, 230);
+    })();
+  });
+}
+
+function moveMonster(steps){
+  return new Promise(function(resolve){
+    var i = 0, k = steps;
+    (function step(){
+      if(i >= k || state.monsterPos >= 25){ return resolve(); }
+      i++;
+      state.monsterPos++;
+      placeTokens();
+      renderHud();
+      beep(240, .06, 'sawtooth', .06);
+      setTimeout(step, 230);
+    })();
+  });
+}
+
+function flashCell(n){
+  var c = cellEls[n];
+  if(!c) return;
+  c.classList.remove('flash');
+  void c.offsetWidth;
+  c.classList.add('flash');
+  setTimeout(function(){ c.classList.remove('flash'); }, 1500);
+}
+
+/* ================= turn flow ================= */
+function endTurn(done){
+  return askTemp().then(function(v){
+    if(v != null){
+      state.temp = v;
+      state.tempLog.push({turn: state.turns + 1, v: v});
+      renderThermo();
+    }
+    state.turns++;
+    renderHud();
+    return moveMonster(done ? 2 : 4);
+  }).then(function(){
+    if(state.over) return;
+    renderHud();
+    if(state.monsterPos >= 25) return endGame('lose');
+    if(!done) toast('小怪兽追近了！');
+  });
+}
+
+function resolveTile(){
+  var type = TILES[state.teamPos - 1].type;
+  if(type === 'finish') return Promise.resolve(endGame('win'));
+
+  if(type === 'forward'){
+    flashCell(state.teamPos);
+    toast('前进 1 格！🟡');
+    return sleep(420).then(function(){ return moveTeam(1); }).then(function(){
+      if(state.teamPos >= 25) return endGame('win');
+      return resolveTile();
+    });
+  }
+  if(type === 'start'){
+    return endTurn(true);
+  }
+
+  flashCell(state.teamPos);
+  return showChallenge(type).then(function(done){
+    if(done){
+      state.stars++;
+      renderHud();
+    }else{
+      toast('跳过啦，小怪兽要加速…');
+      return sleep(320).then(function(){ return endTurn(done); });
+    }
+    return endTurn(done);
+  });
+}
+
+function rollFlow(){
+  if(state.busy || state.over || !state.started) return;
+  state.busy = true;
+  document.getElementById('rollBtn').disabled = true;
+
+  var v = 1 + Math.floor(Math.random()*6);
+  animateDice(v)
+    .then(function(){ return moveTeam(v); })
+    .then(function(){ return resolveTile(); })
+    .then(function(){
+      state.busy = false;
+      if(!state.over) document.getElementById('rollBtn').disabled = false;
+    })
+    .catch(function(err){
+      console.error(err);
+      state.busy = false;
+      if(!state.over) document.getElementById('rollBtn').disabled = false;
+    });
+}
+
+/* ================= start / end ================= */
+function startGame(startTemp){
+  state.startTemp = startTemp;
+  state.temp = startTemp;
+  state.turns = 0;
+  state.stars = 0;
+  state.teamPos = 1;
+  state.monsterPos = 1;
+  state.over = false;
+  state.busy = false;
+  state.tempLog = [];
+  var nm = document.getElementById('teamName').value.trim();
+  state.teamName = nm || '闪电小队';
+  state.started = true;
+
+  renderHud();
+  renderThermo();
+  requestAnimationFrame(placeTokens);
+  document.getElementById('rollBtn').disabled = false;
+
+  setTimeout(function(){
+    toast('轮到你们啦，掷骰子吧！');
+    beep(700, .1, 'sine', .1);
+  }, 320);
+}
+
+function endGame(result){
+  state.over = true;
+  state.busy = false;
+  document.getElementById('rollBtn').disabled = true;
+
+  var win = (result === 'win');
+  var st = state.startTemp;
+  var now = state.temp;
+  var moodText;
+
+  if(st != null && now != null){
+    if(now < st){
+      moodText = '情绪温度从 ' + TEMPS[st].emoji + ' ' + st + ' 降到了 ' + TEMPS[now].emoji + ' ' + now +
+                 '，看它降下来了，太厉害了！';
+    }else if(now === st){
+      moodText = '情绪温度一直保持在 ' + TEMPS[now].emoji + ' ' + now + '，很稳定。';
+    }else{
+      moodText = '情绪温度现在是 ' + TEMPS[now].emoji + ' ' + now + '，比开始时高一点，没关系，下次再一起练习。';
+    }
+  }else{
+    moodText = '下次记得在情绪温度计上给自己打分哦。';
+  }
+
+  if(win){ confetti(); chord(); } else { beep(220, .3, 'sawtooth', .12); }
+
+  var html =
+    '<div class="trophy">' + (win ? '🏆' : '👾') + '</div>' +
+    '<h2>' + (win ? '到达终点 FINISH！' : '小怪兽先到终点了') + '</h2>' +
+    '<p>' + (win
+      ? state.teamName + ' 一起走完了 25 格，说、演、暖全部通关！'
+      : '别灰心，情绪小怪兽只是跑得快一点，再来一次一定追得上。') + '</p>' +
+    '<div class="endStats">' +
+      '<div><span>回合</span><b>' + state.turns + '</b></div>' +
+      '<div><span>勇气星</span><b>' + state.stars + ' ⭐</b></div>' +
+      '<div><span>小怪兽</span><b>' + state.monsterPos + '</b></div>' +
+    '</div>' +
+    '<div class="moodShift">🌡️ ' + moodText + '</div>' +
+    '<div class="actions">' +
+      '<button class="btn ghost" data-close>看看棋盘</button>' +
+      '<button class="btn primary" data-again>再玩一次</button>' +
+    '</div>';
+
+  var end = document.getElementById('endScreen');
+  document.getElementById('endSheet').innerHTML = html;
+  end.classList.add('show');
+  end.querySelector('[data-close]').addEventListener('click', function(){ end.classList.remove('show'); });
+  end.querySelector('[data-again]').addEventListener('click', function(){
+    end.classList.remove('show');
+    resetGame();
+  });
+}
+
+function resetGame(){
+  state.started = false;
+  state.over = false;
+  state.busy = false;
+  state.teamPos = 1;
+  state.monsterPos = 1;
+  state.stars = 0;
+  state.turns = 0;
+  state.temp = null;
+  state.startTemp = null;
+  state.tempLog = [];
+  renderHud();
+  renderThermo();
+  document.getElementById('tempStartChip').textContent = '开始：还没记录';
+  document.getElementById('tempNowChip').textContent = '现在：还没记录';
+  requestAnimationFrame(placeTokens);
+  document.getElementById('rollBtn').disabled = true;
+  document.getElementById('startScreen').classList.add('show');
+}
+
+/* ================= rules ================= */
+var RULES_HTML =
+  '<span class="sheetTag tag-move">玩法 · HOW TO PLAY</span>' +
+  '<h3>情绪大冒险棋</h3>' +
+  '<p class="sub">3人一队 vs 小怪兽</p>' +
+  '<div class="frame" style="text-align:left;font-size:13px;line-height:1.9">' +
+    '🎲 <b>1</b>　全队共用一个棋子，轮流掷骰子往前跑。<br>' +
+    '🟣 <b>说一句</b>：用英语说 <b>I am feeling …</b>，再说说为什么。<br>' +
+    '🟠 <b>演一演</b>：不说话，用表情动作演出来，队友猜 <b>Are you …?</b>（30 秒）<br>' +
+    '🟢 <b>暖一暖</b>：说一句安慰语 <b>You can do it!</b><br>' +
+    '🟡 <b>前进1格</b>：直接往前走 1 格。' +
+  '</div>' +
+  '<p class="hint">完成挑战 ⭐ +1，小怪兽走 2 格；跳过挑战，小怪兽走 4 格。<br>' +
+  '每次挑战后，在情绪温度计上给自己打个分（0–5），看看它会不会慢慢降下来。<br>' +
+  '先到第 25 格 FINISH 就全队获胜！</p>' +
+  '<div class="actions"><button class="btn primary" data-close>知道啦</button></div>';
+
+function openRules(){
+  openSheet(RULES_HTML, function(sheet, close){
+    sheet.querySelector('[data-close]').addEventListener('click', function(){ close(true); });
+  });
+}
+
+/* ================= team badge ================= */
+var PEN_COLORS = ['#22314a','#d4433a','#e8933c','#2f9d6a','#2f6ee0','#8a4bd0'];
+
+function openBadge(){
+  var html =
+    '<span class="sheetTag tag-mood">队徽区 · TEAM BADGE</span>' +
+    '<h3>画一个队徽</h3>' +
+    '<p class="sub">队长来画，画出你们小队的样子</p>' +
+    '<div class="badgeWrap">' +
+      '<canvas id="badgeCanvas" width="480" height="480"></canvas>' +
+      '<div class="pens" id="pens"></div>' +
+    '</div>' +
+    '<div class="actions" style="margin-top:14px">' +
+      '<button class="btn ghost" data-clear>清空</button>' +
+      '<button class="btn primary" data-save>就用这个 ✓</button>' +
+    '</div>';
+
+  openSheet(html, function(sheet, close){
+    var cv = sheet.querySelector('#badgeCanvas');
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    var color = PEN_COLORS[0];
+    var erasing = false;
+    var drawing = false;
+
+    if(state.badge){
+      var img = new Image();
+      img.onload = function(){ ctx.drawImage(img, 0, 0, cv.width, cv.height); };
+      img.src = state.badge;
+    }
+
+    var pens = sheet.querySelector('#pens');
+    PEN_COLORS.forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'pen' + (i === 0 ? ' sel' : '');
+      b.style.background = c;
+      b.addEventListener('click', function(){
+        color = c; erasing = false;
+        pens.querySelectorAll('.pen').forEach(function(p){ p.classList.remove('sel'); });
+        b.classList.add('sel');
+      });
+      pens.appendChild(b);
+    });
+    var er = document.createElement('button');
+    er.className = 'pen eraser';
+    er.textContent = '⌫';
+    er.addEventListener('click', function(){
+      erasing = true;
+      pens.querySelectorAll('.pen').forEach(function(p){ p.classList.remove('sel'); });
+      er.classList.add('sel');
+    });
+    pens.appendChild(er);
+
+    function pt(e){
+      var r = cv.getBoundingClientRect();
+      return {x:(e.clientX - r.left) / r.width * cv.width,
+              y:(e.clientY - r.top) / r.height * cv.height};
+    }
+    cv.addEventListener('pointerdown', function(e){
+      drawing = true;
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      var p = pt(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if(!drawing) return;
+      var p = pt(e);
+      ctx.strokeStyle = erasing ? '#ffffff' : color;
+      ctx.lineWidth = erasing ? 30 : 12;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      e.preventDefault();
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      cv.addEventListener(ev, function(){ drawing = false; });
+    });
+
+    sheet.querySelector('[data-clear]').addEventListener('click', function(){
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      beep(300, .08, 'sine', .08);
+    });
+    sheet.querySelector('[data-save]').addEventListener('click', function(){
+      try{ state.badge = cv.toDataURL('image/png'); }catch(err){}
+      applyBadge();
+      beep(760, .12, 'sine', .1);
+      close(true);
+    });
+  });
+}
+
+function applyBadge(){
+  var logo = document.querySelector('header .logo');
+  if(logo && state.badge){
+    logo.innerHTML = '<img src="'+state.badge+'" style="width:25px;height:25px;border-radius:7px;object-fit:cover;display:block" alt="队徽">';
+  }
+}
+
+/* ================= wiring ================= */
+var startFaces = document.getElementById('startFaces');
+startFaces.innerHTML = TEMPS.map(function(t){
+  return '<button class="faceBtn" data-v="'+t.v+'"><span>'+t.emoji+'</span><small>'+t.cn+'</small></button>';
+}).join('');
+
+var pickedStart = 3;
+startFaces.querySelectorAll('.faceBtn').forEach(function(b){
+  b.style.outline = (Number(b.dataset.v) === pickedStart) ? '2.5px solid #2f6ee0' : 'none';
+  b.addEventListener('click', function(){
+    pickedStart = Number(b.dataset.v);
+    startFaces.querySelectorAll('.faceBtn').forEach(function(x){ x.style.outline = 'none'; });
+    b.style.outline = '2.5px solid #2f6ee0';
+    beep(640, .07, 'sine', .09);
+  });
+});
+
+document.getElementById('btnStart').addEventListener('click', function(){
+  beep(520, .09, 'sine', .1);
+  document.getElementById('startScreen').classList.remove('show');
+  startGame(pickedStart);
+});
+document.getElementById('btnRulesStart').addEventListener('click', openRules);
+document.getElementById('btnRules').addEventListener('click', openRules);
+document.getElementById('btnRestart').addEventListener('click', function(){
+  document.getElementById('overlay').classList.remove('show');
+  resetGame();
+});
+document.getElementById('btnBadgeTop').addEventListener('click', openBadge);
+
+var rollBtn = document.getElementById('rollBtn');
+rollBtn.addEventListener('click', rollFlow);
+rollBtn.disabled = true;
+
+var soundBtn = document.getElementById('btnSound');
+soundBtn.addEventListener('click', function(){
+  sound.muted = !sound.muted;
+  soundBtn.textContent = sound.muted ? '🔇' : '🔊';
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.code === 'Space'){ e.preventDefault(); rollFlow(); }
+});
+
+/* init */
+renderHud();
+renderThermo();
+requestAnimationFrame(placeTokens);
+setTimeout(placeTokens, 400);
+window.addEventListener('load', function(){ setTimeout(placeTokens, 120); });
+
+try{
+  var savedName = localStorage.getItem('fa.teamName');
+  if(savedName) document.getElementById('teamName').value = savedName;
+}catch(e){}
+
+document.getElementById('teamName').addEventListener('change', function(e){
+  try{ localStorage.setItem('fa.teamName', e.target.value); }catch(err){}
+});
+
+})();
+</script>
+</body>
+</html>
