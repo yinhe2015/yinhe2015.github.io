@@ -17,7 +17,7 @@
         th { font-weight: 500; }
         tbody tr:last-child > * { border-bottom: 0; }
         tbody tr:hover { background: var(--surface); }
-        .condition { color: var(--muted); font-size: 14px; }
+        .table_text { color: var(--muted); font-size: 14px; }
         .score { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         td.score { color: var(--green); font-size: 20px; }
         .missing { color: var(--muted); font-size: 14px; }
@@ -38,18 +38,24 @@
         <div class="results" role="region" aria-label="参考成绩表，可横向滚动" tabindex="0">
             <table aria-label="CPU 基准测试参考成绩">
                 <thead>
-                    <tr><th scope="col">测试设备</th><th scope="col">环境</th><th scope="col" class="score">test1（分）</th><th scope="col" class="score">test2（分）</th></tr>
+                    <tr><th scope="col">测试设备</th>
+                        <th scope="col">系统</th>
+                        <th scope="col">后台</th>
+                        <th scope="col" class="score">test1（分）</th>
+                        <th scope="col" class="score">test2（分）</th></tr>
                 </thead>
                 <tbody>
                     <tr>
                         <th scope="row">豆包云电脑</th>
-                        <td class="condition">自带的浏览器, 终端, 豆包服务</td>
+                        <th scope="table_text">Linux</th>
+                        <td class="table_text">自带的浏览器, 终端, 豆包服务</td>
                         <td class="score">85</td>
                         <td class="score"><span class="missing">未测试</span></td>
                     </tr>
                     <tr>
                         <th scope="row">Mac mini（M4）</th>
-                        <td class="condition">后台运行多个程序</td>
+                        <th scope="table_text">macOS 26.6.2</th>
+                        <td class="table_text">后台运行多个程序</td>
                         <td class="score">344</td>
                         <td class="score">526</td>
                     </tr>
