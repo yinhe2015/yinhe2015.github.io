@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b100e">
+    <meta name="description" content="下载两个 CPU 基准测试 C 源文件，查看编译与运行命令。">
+    <title>CPU 基准测试 · Yinhe</title>
+    <link rel="stylesheet" href="../../list_style.css?v=4f299c1a35">
+    <link rel="stylesheet" href="../../breadcrumbs.css?v=03a89c3d8f">
+    <style>
+        .section-title { margin: 36px 0 14px; font-size: 18px; font-weight: 500; }
+        .download-label { display: block; margin-top: 18px; color: var(--green); font-size: 14px; }
+        .commands-label { display: block; margin: 36px 0 8px; font-size: 18px; }
+        .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 240px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
+            font: 14px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            resize: vertical;
+        }
+        textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <nav class="breadcrumbs" aria-label="面包屑导航">
+            <ol><li><a href="../../">首页</a></li><li><a href="../">项目</a></li><li><span aria-current="page">CPU 基准测试</span></li></ol>
+        </nav>
+    </header>
+    <main>
+        <p class="eyebrow">cd ~/projects/cpu-benchmark</p>
+        <h1>CPU 基准测试<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="intro">下载 C 源文件，在本地编译运行，查看测试耗时与评分。</p>
+
+        <section aria-labelledby="downloads-title">
+            <h2 id="downloads-title" class="section-title">源文件下载</h2>
+            <div class="grid">
+                <a class="card" href="test1.c" download="test1.c">
+                    <span class="card-code">test1.c</span>
+                    <h2>基准测试 1</h2>
+                    <p>循环进行浮点乘法与累加运算。</p>
+                    <span class="download-label">下载 test1.c ↓</span>
+                </a>
+                <a class="card" href="test2.c" download="test2.c">
+                    <span class="card-code">test2.c</span>
+                    <h2>基准测试 2</h2>
+                    <p>循环进行平方根与累加运算。</p>
+                    <span class="download-label">下载 test2.c ↓</span>
+                </a>
+            </div>
+        </section>
+
+        <section aria-labelledby="commands-label">
+            <label id="commands-label" class="commands-label" for="commands">编译与运行命令（原文）</label>
+            <p id="commands-hint" class="hint">将两个文件下载到同一目录，在该目录打开终端。下方文本可选中复制，需要已安装 GCC 或兼容的 C 编译器。</p>
+            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
+gcc test2.c -o test2 -lm
+gcc test1.c -o test1 && gcc test2.c -o test2 -lm
+
+./test1
+./test2
+./test1 && ./test2</textarea>
+        </section>
+    </main>
+    <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
+</div>
+</body>
+</html>
