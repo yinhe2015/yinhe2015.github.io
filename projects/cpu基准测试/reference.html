@@ -8,6 +8,21 @@
     <title>参考 · CPU 基准测试 · Yinhe</title>
     <link rel="stylesheet" href="../../list_style.css?v=4f299c1a35">
     <link rel="stylesheet" href="../../breadcrumbs.css?v=03a89c3d8f">
+    <style>
+        .results { margin-top: 32px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+        .results:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+        table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+        th, td { padding: 20px 24px; border-bottom: 1px solid var(--line); }
+        thead { background: var(--surface); color: var(--muted); font-size: 13px; }
+        th { font-weight: 500; }
+        tbody tr:last-child > * { border-bottom: 0; }
+        tbody tr:hover { background: var(--surface); }
+        .condition { color: var(--muted); font-size: 14px; }
+        .score { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        td.score { color: var(--green); font-size: 20px; }
+        .missing { color: var(--muted); font-size: 14px; }
+        @media (max-width: 600px) { th, td { padding: 16px; } }
+    </style>
 </head>
 <body>
 <div class="shell">
@@ -18,9 +33,30 @@
     </header>
     <main>
         <p class="eyebrow">CPU 基准测试</p>
-        <h1>参考<span class="cursor" aria-hidden="true"></span></h1>
-        <p>豆包的云电脑：test1 85 分</p>
-        <p>Mac M4 Mini，后台开了很多程序：test1 344 分，test2 526 分</p>
+        <h1>参考成绩<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="intro">已记录的测试成绩与运行情况。</p>
+        <div class="results" role="region" aria-label="参考成绩表，可横向滚动" tabindex="0">
+            <table aria-label="CPU 基准测试参考成绩">
+                <thead>
+                    <tr><th scope="col">测试设备</th><th scope="col">运行情况</th><th scope="col" class="score">test1（分）</th><th scope="col" class="score">test2（分）</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">豆包云电脑</th>
+                        <td class="condition">未记录</td>
+                        <td class="score">85</td>
+                        <td class="score"><span class="missing">未提供</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Mac mini（M4）</th>
+                        <td class="condition">后台运行多个程序</td>
+                        <td class="score">344</td>
+                        <td class="score">526</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="archive"><a href="index.html">← 返回 CPU 基准测试</a></p>
     </main>
     <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
 </div>
