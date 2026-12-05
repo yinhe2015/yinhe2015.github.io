@@ -53,6 +53,7 @@
         <p class="eyebrow">cd ~/projects/cpu-benchmark</p>
         <h1>CPU 基准测试<span class="cursor" aria-hidden="true"></span></h1>
         <p class="intro">下载 C 源文件，在本地编译运行，查看测试耗时与评分。</p>
+        <p class="intro">暂不支持Windows</p>
         <a class="reference-button" href="reference.html">查看参考成绩<span aria-hidden="true">→</span></a>
 
         <section aria-labelledby="downloads-title">
@@ -75,14 +76,18 @@
 
         <section aria-labelledby="commands-label">
             <label id="commands-label" class="commands-label" for="commands">编译与运行命令</label>
-            <p id="commands-hint" class="hint">将两个文件下载到同一目录，在该目录打开终端。下方文本可选中复制，需要已安装 GCC 或兼容的 C 编译器。</p>
+            <p id="commands-hint" class="hint">将两个文件下载到同一目录，在该目录打开终端。</p>
+            <label id="commands-label" class="commands-label" for="commands">test1</label>
+            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
+./test1</textarea>
+            <label id="commands-label" class="commands-label" for="commands">test2</label>
+            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test2.c -o test2 -lm
+./test2</textarea>
+            <label id="commands-label" class="commands-label" for="commands">test2</label>
             <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
 gcc test2.c -o test2 -lm
-gcc test1.c -o test1 && gcc test2.c -o test2 -lm
-
 ./test1
-./test2
-./test1 && ./test2</textarea>
+./test2</textarea>
         </section>
     </main>
     <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
