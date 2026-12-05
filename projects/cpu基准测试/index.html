@@ -30,7 +30,6 @@
         textarea {
             display: block;
             width: 100%;
-            min-height: 240px;
             padding: 18px;
             border: 1px solid var(--line);
             border-radius: 6px;
@@ -78,13 +77,13 @@
             <label id="commands-label" class="commands-label" for="commands">编译与运行命令</label>
             <p id="commands-hint" class="hint">将两个文件下载到同一目录，在该目录打开终端。</p>
             <label id="commands-label" class="commands-label" for="commands">test1</label>
-            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
+            <textarea id="commands" rows="2" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
 ./test1</textarea>
             <label id="commands-label" class="commands-label" for="commands">test2</label>
-            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test2.c -o test2 -lm
+            <textarea id="commands" rows="2" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test2.c -o test2 -lm
 ./test2</textarea>
             <label id="commands-label" class="commands-label" for="commands">test2</label>
-            <textarea id="commands" rows="8" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
+            <textarea id="commands" rows="4" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
 gcc test2.c -o test2 -lm
 ./test1
 ./test2</textarea>
@@ -92,5 +91,14 @@ gcc test2.c -o test2 -lm
     </main>
     <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
 </div>
+<script>
+    document.querySelectorAll('textarea').forEach((textarea) => {
+        const fitContent = () => {
+            textarea.rows = textarea.value.split('\n').length;
+        };
+        fitContent();
+        textarea.addEventListener('input', fitContent);
+    });
+</script>
 </body>
 </html>
