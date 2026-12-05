@@ -21,6 +21,10 @@
         .score { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         td.score { color: var(--green); font-size: 20px; }
         .missing { color: var(--muted); font-size: 14px; }
+        .submission { margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+        .submission h2 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+        .submission p { margin: 0; color: var(--muted); font-size: 14px; }
+        .submission a { color: var(--green); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
         @media (max-width: 600px) { th, td { padding: 16px; } }
     </style>
 </head>
@@ -62,6 +66,10 @@
                 </tbody>
             </table>
         </div>
+        <section class="submission" aria-labelledby="submission-title">
+            <h2 id="submission-title">提交你的测试结果</h2>
+            <p>请向 <a href="mailto:3988786126@qq.com">3988786126@qq.com</a> 发送邮件，并附上终端截图作为证据。</p>
+        </section>
         <p class="archive"><a href="index.html">← 返回 CPU 基准测试</a></p>
     </main>
     <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
