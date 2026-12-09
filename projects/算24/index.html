@@ -37,24 +37,26 @@
     <header class="breadcrumb-header">
         <nav class="breadcrumbs" aria-label="面包屑导航"><ol><li><a href="../../">首页</a></li><li><a href="../">项目</a></li><li><span aria-current="page">算24点</span></li></ol></nav>
     </header>
-    <p>注意: 这是AI将我编写的</p><a href="算24.py">算24.py</a><p>改成网页的</p>
+    <p>下载Python版 </p><a href="算24.py">算24.py</a>
 
-    <input type="text" id="num1" required placeholder="数字1">
-    <br>
-    <input type="text" id="num2" required placeholder="数字2">
-    <br>
-    <input type="text" id="num3" required placeholder="数字3">
-    <br>
-    <input type="text" id="num4" required placeholder="数字4">
-    <br>
-    <button onclick="calculate24()">计算</button>
-    <div id="result"></div>
+    <form id="calculator" novalidate>
+        <input type="text" id="num1" required placeholder="数字1">
+        <br>
+        <input type="text" id="num2" required placeholder="数字2">
+        <br>
+        <input type="text" id="num3" required placeholder="数字3">
+        <br>
+        <input type="text" id="num4" required placeholder="数字4">
+        <br>
+        <button type="submit">计算</button>
+    </form>
+    <div id="result" role="status"></div>
 
     <script>
-        result = document.getElementById('result');
+        const calculator = document.getElementById('calculator');
+        const resultElement = document.getElementById('result');
 
         function 计算(数值列表, 总数 = 24) {
-            let 计算步骤 = [];
             let 最终表达式 = '';
 
             function _计算24(数值, 表达式) {
@@ -124,7 +126,7 @@
         }
 
         function getnum(num) {
-            const input = num.trim().toUpperCase();
+            const input = num.toUpperCase();
 
             // 尝试AJQK转换为数字
             if (input === 'A') return 1;
@@ -132,49 +134,29 @@
             if (input === 'Q') return 12;
             if (input === 'K') return 13;
 
-            const out = parseFloat(input);
-            if (isNaN(out) || !Number.isInteger(out)) { // 确保转换成功且是整数
-                return null;
-            }
-            return out;
+            const out = Number(input);
+            return Number.isInteger(out) ? out : null;
         }
 
-        function calculate24() {
+        calculator.addEventListener('submit', event => {
+            event.preventDefault();
             const target = 24;
+            const inputs = Array.from(calculator.querySelectorAll('input'), input => input.value.trim());
 
-            const input1 = document.getElementById('num1').value;
-            const input2 = document.getElementById('num2').value;
-            const input3 = document.getElementById('num3').value;
-            const input4 = document.getElementById('num4').value;
-
-            // 检查输入是否为空
-            if ([input1, input2, input3, input4].some(num => num === '')) {
-                alert('请输入数字');
-                document.getElementById('result').innerText = '输入为空';
+            if (inputs.some(input => input === '')) {
+                resultElement.textContent = '请输入四个数字';
                 return;
             }
 
-            const num1 = getnum(input1);
-            const num2 = getnum(input2);
-            const num3 = getnum(input3);
-            const num4 = getnum(input4);
-
-            // 检查输入是否有效
-            if ([num1, num2, num3, num4].some(num => num === null)) {
-                // 验证输入是否为有效的数字
-                alert('请输入有效的数字');
-                result.innerText = '输入无效';
+            const numbers = inputs.map(getnum);
+            if (numbers.includes(null)) {
+                resultElement.textContent = '请输入整数或 A、J、Q、K';
                 return;
             }
 
-            const result = 计算([num1, num2, num3, num4], target);
-
-            if (result) {
-                result.innerText = `计算结果: ${result} = ${target}`;
-            } else {
-                result.innerText = '无解';
-            }
-        }
+            const expression = 计算(numbers, target);
+            resultElement.textContent = expression ? `计算结果: ${expression} = ${target}` : '无解';
+        });
     </script>
 </body>
 
