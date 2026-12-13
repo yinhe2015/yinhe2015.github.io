@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" fill="none">
+<defs>
+ <linearGradient id="ink" x1="0" y1="0" x2=".35" y2="1">
+ <stop stop-color="#84c2ff"/><stop offset=".55" stop-color="#3379ff"/><stop offset="1" stop-color="#174bea"/></linearGradient>
+ <linearGradient id="ray" gradientUnits="userSpaceOnUse" x1="24" x2="376"><stop stop-color="#397cff" stop-opacity="0"/><stop offset=".17" stop-color="#4385ff"/><stop offset=".5" stop-color="#1855fc"/><stop offset=".83" stop-color="#4385ff"/><stop offset="1" stop-color="#397cff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="wash" x2="0" y2="1"><stop stop-color="#5099ff" stop-opacity="0"/><stop offset="1" stop-color="#5099ff" stop-opacity=".21"/></linearGradient>
+ <filter id="blur" x="0" width="400" y="-10" height="24" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<g stroke="#4584ff" stroke-width="2.5" stroke-linecap="round">
+<path d="M85 70V51Q85 43 93 43H112M288 43H307Q315 43 315 51V70M85 240V259Q85 267 93 267H112M288 267H307Q315 267 315 259V240"/>
+</g>
+<g stroke="url(#ink)" stroke-width="4.7" stroke-linecap="round" transform="translate(80 35)">
+<path d="M66 42C97 17 147 17 177 44
+M45 78C67 31 135 20 176 55C185 63 191 72 196 82
+M36 139C46 113 33 97 62 68C94 35 147 37 177 73
+M186 85C204 113 187 125 206 150
+M39 157C45 149 51 133 51 117C52 80 81 53 119 53C157 53 187 82 187 119C187 132 191 148 201 161
+M46 166C54 153 60 142 61 120
+M63 103C71 77 94 63 120 63C152 63 177 88 177 118C177 138 185 157 196 171
+M51 177C65 158 70 141 71 117C72 93 94 73 120 73C146 73 167 95 167 120
+M168 132C170 152 180 169 190 180
+M59 184C73 165 81 145 81 119C81 99 99 83 120 83C142 83 157 98 157 120C157 151 171 175 183 188
+M67 191C74 181 79 173 82 165
+M86 155C95 130 84 114 100 100C118 84 147 96 147 119C147 151 158 175 175 195
+M76 197C92 175 101 148 101 123C101 98 137 95 137 122C137 136 140 149 144 161
+M149 173C154 183 160 193 166 201
+M86 202C103 178 111 149 111 122C111 110 127 109 127 121C127 156 140 183 156 205
+M96 206C112 183 120 153 119 121
+M107 209C116 193 120 181 123 168Q131 190 145 209
+M118 211L125 192L133 211"/>
+</g>
+<path fill="url(#wash)" d="M86 94H314V158H86Z"/>
+<g transform="translate(0 157)"><path stroke="url(#ray)" stroke-width="7" filter="url(#blur)" d="M24 0H376"/><path stroke="url(#ray)" stroke-width="2.5" d="M24 0H376"/><path stroke="white" opacity=".8" d="M93 -1.6H307"/></g>
+</svg>

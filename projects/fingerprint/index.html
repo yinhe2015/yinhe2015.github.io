@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b100e">
+    <meta name="description" content="使用 FingerprintJS 3 在浏览器内计算设备指纹，查看特征明细并导出 JSON。">
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+    <title>设备指纹检测 · Yinhe</title>
+    <link rel="stylesheet" href="../../list_style.css?v=4f299c1a35">
+    <link rel="stylesheet" href="../../breadcrumbs.css?v=03a89c3d8f">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="fp.min.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2Q8 5 4 5V11Q4 18 12 22Q20 18 20 11V5Q16 5 12 2M8 12L11 15L16 9"/></symbol>
+    <symbol id="scan" viewBox="0 0 24 24"><path d="M8 3H5Q3 3 3 5V8M16 3H19Q21 3 21 5V8M8 21H5Q3 21 3 19V16M16 21H19Q21 21 21 19V16M3 12H21"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15L17 10M4 15V19Q4 21 6 21H18Q20 21 20 19V15"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15Q3 15 3 13V5Q3 3 5 3H13Q15 3 15 5"/></symbol>
+    <symbol id="hash" viewBox="0 0 24 24"><path d="M10 3L6 21M18 3L14 21M4 8H21M3 16H20"/></symbol>
+    <symbol id="score" viewBox="0 0 24 24"><path d="M3 19a10 10 0 1 1 18 0H3ZM12 14l5-6M6 13h1M12 6v1M17 13h1"/></symbol>
+    <symbol id="pc" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17V21M8 21H16"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="M9 3H7Q5 3 5 5V10L2 12L5 14V19Q5 21 7 21H9M15 3H17Q19 3 19 5V10L22 12L19 14V19Q19 21 17 21H15"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></symbol>
+</svg>
+<div class="shell">
+    <header class="topbar">
+        <nav class="breadcrumbs" aria-label="面包屑导航">
+            <ol><li><a href="../../index.html">首页</a></li><li><span aria-current="page">设备指纹检测</span></li></ol>
+        </nav>
+        <span class="privacy"><svg aria-hidden="true"><use href="#shield"/></svg>仅本地运行</span>
+    </header>
+    <main>
+        <section class="hero" aria-labelledby="title">
+            <div>
+                <p class="eyebrow">FingerprintJS v3.4.2</p>
+                <h1 id="title">设备指纹检测<span class="cursor" aria-hidden="true"></span></h1>
+                <p class="intro">根据字体、屏幕、时区和 Canvas 等浏览器特征，<br>生成当前环境的指纹哈希。</p>
+                <button id="start" disabled><svg aria-hidden="true"><use href="#scan"/></svg><span>开始检测</span></button>
+                <noscript>请启用 JavaScript 后重新打开本页。</noscript>
+            </div>
+            <div class="visual" aria-hidden="true"><img src="scan.svg" alt=""></div>
+        </section>
+        <section aria-labelledby="results-title">
+            <div class="heading">
+                <h2 id="results-title">检测结果</h2>
+                <span id="status" role="status">待检测</span>
+                <button id="export" disabled><svg aria-hidden="true"><use href="#download"/></svg>导出 JSON</button>
+            </div>
+            <p id="error" role="alert" hidden></p>
+            <div class="results">
+                <div class="row">
+                    <span class="label"><svg aria-hidden="true"><use href="#hash"/></svg>指纹哈希</span>
+                    <code id="visitorId">—</code>
+                    <button class="icon" data-copy="visitorId" aria-label="复制指纹哈希" title="复制指纹哈希" disabled><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <div class="row">
+                    <span class="label"><svg aria-hidden="true"><use href="#score"/></svg>置信度</span>
+                    <span id="confidence">—</span>
+                </div>
+                <div class="row">
+                    <span class="label"><svg aria-hidden="true"><use href="#pc"/></svg>User-Agent</span>
+                    <code id="ua">—</code>
+                    <button class="icon" data-copy="ua" aria-label="复制 User-Agent" title="复制 User-Agent" disabled><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <button class="row" id="details" aria-controls="components" aria-expanded="false" disabled>
+                    <span class="label"><svg aria-hidden="true"><use href="#code"/></svg>指纹详情</span>
+                    <span id="count">—</span>
+                    <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
+                </button>
+                <div id="components" hidden></div>
+            </div>
+            <p class="note">点击检测后才会读取浏览器特征。结果不会上传，刷新页面后清除。</p>
+            <p class="note">浏览器更新或设置变化可能改变指纹。置信度是估算值，指纹不能用于确认身份。</p>
+        </section>
+    </main>
+    <footer><span class="signature">YINHE / 个人空间</span><a href="FingerprintJS-LICENSE.txt">FingerprintJS · MIT License</a></footer>
+</div>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
