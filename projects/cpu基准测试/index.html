@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b100e">
-    <meta name="description" content="下载两个 CPU 基准测试 C 源文件，查看编译与运行命令。">
+    <meta name="description" content="访问 GitHub 仓库获取 CPU 基准测试源码，查看 README 和参考成绩。">
     <title>CPU 基准测试 · Yinhe</title>
     <link rel="stylesheet" href="../../list_style.css?v=4f299c1a35">
     <link rel="stylesheet" href="../../breadcrumbs.css?v=03a89c3d8f">
@@ -23,22 +23,8 @@
             transition: background .16s;
         }
         .reference-button:hover { background: #a8e8bc; }
-        .section-title { margin: 36px 0 14px; font-size: 18px; font-weight: 500; }
-        .download-label { display: block; margin-top: 18px; color: var(--green); font-size: 14px; }
-        .commands-label { display: block; margin: 36px 0 8px; font-size: 18px; }
-        .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-        textarea {
-            display: block;
-            width: 100%;
-            padding: 18px;
-            border: 1px solid var(--line);
-            border-radius: 6px;
-            background: var(--surface);
-            color: var(--text);
-            font: 14px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-            resize: vertical;
-        }
-        textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+        .grid { margin-top: 32px; }
+        .readme-link { color: var(--green); text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -51,54 +37,24 @@
     <main>
         <p class="eyebrow">cd ~/projects/cpu-benchmark</p>
         <h1>CPU 基准测试<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="intro">下载 C 源文件，在本地编译运行，查看测试耗时与评分。</p>
+        <p class="intro">从 GitHub 获取源码，在本地编译运行，查看测试耗时与评分。</p>
         <p class="intro">暂不支持Windows</p>
         <a class="reference-button" href="reference.html">查看参考成绩<span aria-hidden="true">→</span></a>
 
-        <section aria-labelledby="downloads-title">
-            <h2 id="downloads-title" class="section-title">源文件下载</h2>
-            <div class="grid">
-                <a class="card" href="test1.c" download="test1.c">
-                    <span class="card-code">test1.c</span>
-                    <h2>基准测试 1</h2>
-                    <p>循环进行浮点乘法与累加运算。</p>
-                    <span class="download-label">下载 test1.c ↓</span>
-                </a>
-                <a class="card" href="test2.c" download="test2.c">
-                    <span class="card-code">test2.c</span>
-                    <h2>基准测试 2</h2>
-                    <p>循环进行平方根与累加运算。</p>
-                    <span class="download-label">下载 test2.c ↓</span>
-                </a>
-            </div>
-        </section>
-
-        <section aria-labelledby="commands-label">
-            <label id="commands-label" class="commands-label" for="commands">编译与运行命令</label>
-            <p id="commands-hint" class="hint">将两个文件下载到同一目录，在该目录打开终端。</p>
-            <label id="commands-label" class="commands-label" for="commands">test1</label>
-            <textarea id="commands" rows="2" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
-./test1</textarea>
-            <label id="commands-label" class="commands-label" for="commands">test2</label>
-            <textarea id="commands" rows="2" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test2.c -o test2 -lm
-./test2</textarea>
-            <label id="commands-label" class="commands-label" for="commands">test1和2</label>
-            <textarea id="commands" rows="4" readonly spellcheck="false" wrap="off" aria-describedby="commands-hint">gcc test1.c -o test1
-gcc test2.c -o test2 -lm
-./test1
-./test2</textarea>
-        </section>
+        <div class="grid">
+            <a class="card" href="https://github.com/yinhe2015/CPU-Benchmark-Test">
+                <span class="card-code">GitHub</span>
+                <h2>访问项目仓库 →</h2>
+                <p>获取 CPU 基准测试源码。</p>
+            </a>
+            <a class="card" href="https://github.com/yinhe2015/CPU-Benchmark-Test#readme">
+                <span class="card-code">README</span>
+                <h2>编译与运行命令</h2>
+                <p>见 <span class="readme-link">README</span>。</p>
+            </a>
+        </div>
     </main>
     <footer><span class="signature">YINHE / 个人空间</span><span>保持好奇，持续探索。</span></footer>
 </div>
-<script>
-    document.querySelectorAll('textarea').forEach((textarea) => {
-        const fitContent = () => {
-            textarea.rows = textarea.value.split('\n').length;
-        };
-        fitContent();
-        textarea.addEventListener('input', fitContent);
-    });
-</script>
 </body>
 </html>
